@@ -79,12 +79,12 @@ test('validación de tipos, opciones, enlaces y tamaño',async()=>{
  for(const [qid,answer] of [[1,{text:23}],[1,{text:null}],[1,{text:'x'.repeat(4001)}],[1,{unknown:[]}],[9,{colors:['a','b','c','d']}],[16,{choices:['no existe']}],[20,{choices:['Sí','No']}],[2,{links:['https://youtube.com@evil.example']}],[2,{links:['javascript:alert(1)']}],[2,{links:['https://[bad']}],[1,{links:['https://youtu.be/x']}]]){
   assert.equal((await c.save(one,qid,answer)).status,400,JSON.stringify(answer));
  }
- assert.equal((await c.save(one,27,{text:'x'})).status,404);
+ assert.equal((await c.save(one,28,{text:'x'})).status,404);
  assert.equal((await c.save(one,1,{text:'x'},true)).status,400);
  assert.equal((await c.save(one,1,{text:'x'.repeat(25000)})).status,413);
 });
 
-test('26 preguntas, colores, música, opciones múltiples y finalización',async()=>{
+test('27 preguntas, colores, música, opciones múltiples y finalización',async()=>{
  const c=client(),one=await c.open();
  for(const q of questions){const answer={text:'Respuesta '+q.id};
   if(q.kind==='music')answer.links=['https://open.spotify.com/track/example'];
@@ -92,12 +92,12 @@ test('26 preguntas, colores, música, opciones múltiples y finalización',async
   if(q.options)answer.choices=q.options.slice(0,q.kind==='single'?1:2);
   assert.equal((await c.save(one,q.id,answer)).status,200);
  }
- const state=await (await c.request('/api/state',{who:one})).json();assert.equal(state.answered,26);assert.equal(state.completed,true);assert.equal(state.pending,0);
+ const state=await (await c.request('/api/state',{who:one})).json();assert.equal(state.answered,27);assert.equal(state.completed,true);assert.equal(state.pending,0);
 });
 
 test('saltos no crean respuestas; borrado propio y finalización opcional',async()=>{
  const c=client(),one=await c.open();await c.save(one,1,{text:'Una'});
- await c.request('/api/progress',{who:one,method:'POST',data:{position:26}});
+ await c.request('/api/progress',{who:one,method:'POST',data:{position:27}});
  const final=await (await c.request('/api/state',{who:one})).json();assert.equal(final.completed,true);assert.equal(final.pending,0);
  assert.equal((await c.request('/api/answers',{who:one,method:'DELETE'})).status,200);
  const empty=await (await c.request('/api/state',{who:one})).json();assert.equal(empty.position,-1);assert.deepEqual(empty.responses,{});
@@ -150,7 +150,7 @@ test('listas tipadas, exportación de elementos y límites',async()=>{
  for(const answer of [{items:Array(21).fill('x')},{items:[42]},{items:['x'.repeat(201)]}]) assert.equal((await c.save(one,1,answer)).status,400);
  assert.equal((await c.save(one,3,{items:['No es una lista']})).status,400);
  const output=await (await c.request('/api/admin/export',{headers:admin})).json();
- assert.equal(output.total_questions,26);
+ assert.equal(output.total_questions,27);
  assert.deepEqual(output.sessions[0].responses.favorite_movies_series.answer.items,['Una peli','Una serie']);
 });
 
@@ -175,8 +175,8 @@ test('respondidas, pendientes y omitidas se mantienen al regresar',async()=>{
  const c=client(),one=await c.open();await c.save(one,1,{items:['Una peli']});
  await c.request('/api/progress',{who:one,method:'POST',data:{position:5}});
  let state=await (await c.request('/api/state',{who:one})).json();
- assert.deepEqual([state.answered,state.skipped,state.pending],[1,4,21]);
+ assert.deepEqual([state.answered,state.skipped,state.pending],[1,4,22]);
  await c.request('/api/progress',{who:one,method:'POST',data:{position:0}});
  state=await (await c.request('/api/state',{who:one})).json();
- assert.deepEqual([state.answered,state.skipped,state.pending],[1,4,21]);
+ assert.deepEqual([state.answered,state.skipped,state.pending],[1,4,22]);
 });

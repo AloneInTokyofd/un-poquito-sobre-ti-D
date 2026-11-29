@@ -75,7 +75,7 @@ export function snapshot(original){
  const record=currentEdition(original),visited=Math.min(TOTAL,Math.max(0,record.visited||record.position));
  const answered=questions.filter(q=>meaningful(record.responses[q.key]?.answer||{})).length;
  const skipped=questions.slice(0,visited).filter(q=>!meaningful(record.responses[q.key]?.answer||{})).length;
- return {session_id:record.session_id,survey_version:SURVEY_VERSION,position:record.position,visited,completed:Boolean(record.completed_at),completed_at:record.completed_at,
+ return {session_id:record.session_id,survey_version:SURVEY_VERSION,position:record.position,visited,completed:Boolean(record.completed_at)&&record.position===TOTAL,completed_at:record.position===TOTAL?record.completed_at:null,
   updated_at:record.updated_at,answered,skipped,pending:TOTAL-answered-skipped,total:TOTAL,responses:record.responses,
   ...(record.legacy_responses&&Object.keys(record.legacy_responses).length?{legacy_responses:record.legacy_responses,legacy_progress:record.legacy_progress}:{})};
 }

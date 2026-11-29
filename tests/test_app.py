@@ -50,7 +50,7 @@ class SurveyTests(unittest.TestCase):
         export = self.client.get('/api/admin/export', headers=self.admin)
         self.assertIn('respuestas.json', export.headers['Content-Disposition'])
         self.assertEqual(export.json['sessions'][0]['answered'], 1)
-        self.assertEqual(export.json['sessions'][0]['pending'], 25)
+        self.assertEqual(export.json['sessions'][0]['pending'], 26)
         self.assertEqual(export.json['sessions'][0]['responses']['favorite_movies_series'], after)
 
     def test_idempotency_and_empty_answer(self):
@@ -61,7 +61,7 @@ class SurveyTests(unittest.TestCase):
         self.save(answer={'text':''})
         state = self.client.get('/api/state').json
         self.assertEqual(state['answered'], 0)
-        self.assertEqual(state['pending'], 25)
+        self.assertEqual(state['pending'], 26)
         self.assertEqual(state['skipped'], 1)
 
     def test_authentication_csrf_and_revocation(self):
@@ -86,15 +86,15 @@ class SurveyTests(unittest.TestCase):
         bad = [({'text':'x'*4001},1), ({'text':42},1), ({'text':'x','unknown':[]},1), ({'colors':['a','b','c','d']},9), ({'choices':['Inventado']},16), ({'choices':['Sí','No']},20), ({'links':['https://evil.example']},2), ({'links':['javascript:alert(1)']},2), ({'links':['https://[oops']},2), ({'links':['https://youtube.com@evil.example']},2), ({'links':['https://youtube.com']},1), ({'colors':[23]},9)]
         for answer, qid in bad:
             with self.subTest(answer=answer, qid=qid): self.assertEqual(self.save(qid,answer).status_code, 400)
-        for pos in (-1,27,True,'1'):
+        for pos in (-1,28,True,'1'):
             self.assertEqual(self.save(position=pos).status_code, 400)
-        self.assertEqual(self.save(qid=27).status_code, 404)
+        self.assertEqual(self.save(qid=28).status_code, 404)
         self.assertEqual(self.client.post('/api/progress', data='no', content_type='application/json', headers=self.headers).status_code, 400)
         self.assertEqual(self.client.put('/api/answers/1',data='x'*25000,content_type='application/json',headers=self.headers).status_code,413)
 
     def test_optional_skip_finish_and_delete(self):
         self.save()
-        self.client.post('/api/progress',json={'position':26},headers=self.headers)
+        self.client.post('/api/progress',json={'position':27},headers=self.headers)
         state = self.client.get('/api/state').json
         self.assertTrue(state['completed'])
         self.assertEqual(len(state['responses']),1)
@@ -116,9 +116,9 @@ class SurveyTests(unittest.TestCase):
             if q.get('options'): a['choices']=q['options'][:1 if q['kind']=='single' else 2]
             self.assertEqual(self.save(q['id'],a,q['id']).status_code,200)
         state=self.client.get('/api/state').json
-        self.assertEqual(state['answered'],26)
+        self.assertEqual(state['answered'],27)
         self.assertTrue(state['completed'])
-        self.assertEqual(len(state['responses']),26)
+        self.assertEqual(len(state['responses']),27)
         page=self.client.get('/')
         self.assertEqual(page.headers['Referrer-Policy'],'no-referrer')
         self.assertIn("frame-ancestors 'none'",page.headers['Content-Security-Policy'])
@@ -237,7 +237,7 @@ class SurveyTests(unittest.TestCase):
         self.save(answer={'text':'Una respuesta diferente'})
         changed=self.client.get('/api/admin/responses',headers=self.admin).json
         self.assertIn('modificada',notification_summary(initial,changed))
-        self.client.post('/api/progress',json={'position':26},headers=self.headers)
+        self.client.post('/api/progress',json={'position':27},headers=self.headers)
         finished=self.client.get('/api/admin/responses',headers=self.admin).json
         self.assertIn('finalizada',notification_summary(changed,finished))
         self.assertIsNone(notification_summary(finished,finished))

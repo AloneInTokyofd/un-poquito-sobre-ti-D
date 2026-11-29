@@ -285,5 +285,15 @@
     "kind": "text",
     "hint": "Puedes saltar esta pregunta si prefieres.",
     "cat_image": "reference-teddy.jpg"
+  },
+  {
+    "id": 27,
+    "key": "date_of_birth",
+    "title": "Tu cumpleaños",
+    "text": "¿Cuándo naciste?",
+    "cat": "heart",
+    "cat_image": "reference-teddy.jpg",
+    "kind": "text",
+    "hint": ""
   }
 ]

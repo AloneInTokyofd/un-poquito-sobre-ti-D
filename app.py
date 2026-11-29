@@ -96,7 +96,7 @@ def create_app(config=None):
             );
             CREATE TABLE IF NOT EXISTS survey_answers (
                 session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
-                question_id INTEGER NOT NULL CHECK(question_id BETWEEN 1 AND 26),
+                question_id INTEGER NOT NULL CHECK(question_id >= 1),
                 question_key TEXT NOT NULL, question_text TEXT NOT NULL,
                 answer TEXT NOT NULL, confirmed_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                 PRIMARY KEY (session_id, question_id)
@@ -107,6 +107,18 @@ def create_app(config=None):
                 completed_at TEXT
             );
         """)
+        # Preserve existing answers while removing the old fixed question limit.
+        schema = conn.execute("SELECT sql FROM sqlite_master WHERE name='survey_answers'").fetchone()[0]
+        if 'BETWEEN 1 AND 26' in schema:
+            conn.execute("ALTER TABLE survey_answers RENAME TO survey_answers_previous")
+            conn.execute("""CREATE TABLE survey_answers (
+                session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                question_id INTEGER NOT NULL CHECK(question_id >= 1),
+                question_key TEXT NOT NULL, question_text TEXT NOT NULL,
+                answer TEXT NOT NULL, confirmed_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+                PRIMARY KEY (session_id, question_id))""")
+            conn.execute("INSERT INTO survey_answers SELECT * FROM survey_answers_previous")
+            conn.execute("DROP TABLE survey_answers_previous")
 
     def current(create=False):
         sid = session.get('sid')
@@ -182,7 +194,7 @@ def create_app(config=None):
         progress = conn.execute('SELECT * FROM survey_progress WHERE session_id=?', (row['id'],)).fetchone()
         pos = progress['position'] if progress else -1
         visited = progress['visited'] if progress else 0
-        completed = progress['completed_at'] if progress else None
+        completed = progress['completed_at'] if progress and pos == TOTAL else None
         result = dict(session_id=row['id'], survey_version=SURVEY_VERSION, position=pos,
             visited=visited, completed=bool(completed), completed_at=completed,
             updated_at=row['updated_at'], responses=responses, **statistics(responses, visited))
