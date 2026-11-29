@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Una pequeña página hecha con cariño.">
+  <title>Un poquito más sobre ti ♡</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/cats/heart.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/survey.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header"><span class="tiny-flower" aria-hidden="true">✿</span><span>una cosita para ti</span><span class="header-note">hecha con cariño ♡</span></header>
+  <main>
+    <div class="paper-top" aria-hidden="true"><span>para: ti ♡</span><span>de: mí</span></div>
+    <article class="paper" id="paper" aria-busy="true">
+      <div class="tape" aria-hidden="true"></div>
+      <div id="loading" class="loading">Un segundito, el gatito está acomodando todo… ♡</div>
+      <section id="welcome" class="screen" hidden>
+        <div class="eyebrow">UN RATITO PARA CONOCERTE</div>
+        <div class="cat-scene"><span class="doodle star one" aria-hidden="true">✧</span><img src="/static/images/cats/for-you.jpg" alt="Un gatito blanco sonriente sosteniendo un ramo de rosas" class="hero-cat reference-cat"><span class="doodle heart two" aria-hidden="true">♡</span><span class="cat-note">son para ti</span></div>
+        <h1>Un poquito más<br>sobre ti <span>♡</span></h1>
+        <p class="intro">Hice esta cosita porque quiero conocerte un poquito más. Son algunas preguntas sobre ti y las cosas que te gustan. Espero que te diviertas respondiéndolas ♡</p>
+        <button class="primary" id="start">Empezar <span aria-hidden="true">♡</span></button>
+        <div class="welcome-details"><span>20 preguntitas</span><span aria-hidden="true">✿</span><span>a tu ritmo</span><span aria-hidden="true">✿</span><span>sin presión</span></div>
+        <p class="privacy-note">Todas las preguntas son opcionales. Al avanzar, tus respuestas se guardan y yo podré leerlas. Puedes cambiarlas o borrarlas cuando quieras.</p>
+      </section>
+      <section id="survey" class="screen" hidden>
+        <div class="progress-top"><span id="question-count"></span><span id="progress-note">poquito a poquito ♡</span></div>
+        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Progreso de la encuesta" aria-valuemin="0" aria-valuemax="20"><div id="progress-fill"></div><span class="progress-heart" aria-hidden="true">♥</span></div>
+        <div class="question-heading"><span id="category" class="eyebrow"></span><span class="question-cat-frame"><img id="question-cat" alt="" class="question-cat"></span></div>
+        <h2 id="question-text" tabindex="-1"></h2>
+        <p id="hint" class="hint"></p>
+        <form id="answer-form">
+          <div id="choice-options" class="choice-options"></div>
+          <div id="color-picker" hidden>
+            <div id="swatches" class="swatches" aria-label="Colores sugeridos"></div>
+            <label for="custom-color">¿Otro color? Escríbelo aquí</label>
+            <div class="custom-color"><input id="custom-color" type="text" maxlength="80" placeholder="Lavanda, azul cielo…"><button id="add-color" type="button" class="small-button">Añadir</button></div>
+            <div id="selected-colors" class="selected-colors" aria-live="polite"></div>
+            <p class="field-note">Elige hasta tres colores. Toca un color elegido para quitarlo.</p>
+          </div>
+          <div id="text-field"><label for="answer" id="answer-label">Te leo ♡</label><textarea id="answer" maxlength="4000" rows="4" placeholder="Escribe aquí lo que se te ocurra…"></textarea><span class="counter" id="counter">0 / 4000</span></div>
+          <div id="music-field" hidden><label for="music-links">¿Me compartes cómo suena? <span class="optional">(opcional)</span></label><textarea id="music-links" rows="2" maxlength="2504" placeholder="Pega enlaces de Spotify o YouTube, uno por línea"></textarea><p class="field-note">Hasta 5 enlaces. También puedes escribir solo los nombres arriba.</p></div>
+          <div class="navigation"><button type="button" id="back" class="secondary">Anterior</button><button type="submit" id="next" class="primary">Guardar y seguir ♡</button></div>
+          <button type="button" id="skip" class="text-button skip">Prefiero saltar esta</button>
+        </form>
+        <p class="save-note" id="save-note">Solo se guarda lo que confirmas al avanzar.</p>
+      </section>
+      <section id="finished" class="screen" hidden>
+        <div class="eyebrow">UN POQUITO MÁS CERCA</div>
+        <div class="cat-scene final-scene"><img src="/static/images/cats/happy.svg" alt="Gatito feliz rodeado de corazones y flores" class="hero-cat"><span class="floating-heart fh-one" aria-hidden="true">♡</span><span class="floating-heart fh-two" aria-hidden="true">♡</span><span class="floating-heart fh-three" aria-hidden="true">♥</span></div>
+        <h1>Gracias por<br>compartirte <span>♡</span></h1>
+        <p class="intro">Gracias por tomarte el tiempo de responder todas estas preguntitas. Me gusta conocer más sobre ti y las cositas que te hacen feliz. Espero que te haya gustado esta pequeña página ♡</p>
+        <p class="finished-note">Tus respuestas confirmadas ya están guardadas.</p>
+        <button id="review" class="primary">Revisar mis respuestas</button>
+      </section>
+      <p id="error" role="alert" hidden></p>
+      <button id="retry" class="secondary" hidden>Volver a intentar</button>
+    </article>
+    <footer class="site-footer"><span>cada respuesta es un pedacito de ti ♡</span><button id="privacy" class="text-button">Sobre tus respuestas</button></footer>
+    <div class="bottom-doodle" aria-hidden="true">✧ <span>♡</span> ✿</div>
+  </main>
+  <dialog id="privacy-dialog"><h2>Tú decides qué compartir ♡</h2><p>Todo es opcional. Solo guardamos las respuestas que confirmas al avanzar, su fecha y tu progreso. Quien hizo esta página puede leerlas.</p><p>El texto sin confirmar se pierde al salir. No guardamos pulsaciones, ubicación ni datos de tu dispositivo. Este navegador recuerda tus respuestas confirmadas. Si cambias de navegador o borras sus cookies, empezarás una encuesta nueva.</p><p>Puedes borrar lo guardado aquí. Si ya se descargó una copia, pide también que la eliminen.</p><div class="dialog-actions"><button id="close-privacy" class="secondary">Cerrar</button><button id="delete-responses" class="danger">Borrar mis respuestas</button></div></dialog>
+  <dialog id="delete-dialog"><h2>¿Borramos tus respuestas?</h2><p>Se eliminarán del servidor y comenzarás de nuevo. Esta acción no se puede deshacer.</p><div class="dialog-actions"><button id="cancel-delete" class="secondary">Conservarlas</button><button id="confirm-delete" class="danger">Sí, borrarlas</button></div></dialog>
+  <noscript>Esta página necesita JavaScript para guardar tus respuestas. Actívalo y vuelve a abrir tu invitación.</noscript>
+</body>
+</html>

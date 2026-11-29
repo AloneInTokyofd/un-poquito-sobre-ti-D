@@ -1,0 +1,194 @@
+[
+  {
+    "id": 1,
+    "key": "favorite_movies_and_series",
+    "title": "Películas y series",
+    "text": "Me dijiste que te gustaba mucho ver series y pelis, pero nunca me dijiste cuáles. ¿Cuáles son tus favoritas?",
+    "cat": "popcorn",
+    "kind": "text",
+    "hint": "Una serie, una peli… o una lista larguísima."
+  },
+  {
+    "id": 2,
+    "key": "movie_together",
+    "title": "Una peli juntos",
+    "text": "Si pudiéramos ver una película juntos, ¿cuál escogerías?",
+    "cat": "popcorn",
+    "kind": "text",
+    "hint": "Yo pongo las palomitas ♡"
+  },
+  {
+    "id": 3,
+    "key": "favorite_songs",
+    "title": "Música",
+    "text": "Tengo curiosidad, ¿qué canciones podrías escuchar mil veces sin aburrirte?",
+    "cat": "music",
+    "kind": "music",
+    "hint": "Aquí caben todos tus temazos."
+  },
+  {
+    "id": 4,
+    "key": "favorite_artists",
+    "title": "Artistas",
+    "text": "¿Quién es tu artista o grupo favorito? Puedes poner varios si no te decides JAJAJA.",
+    "cat": "music",
+    "kind": "music",
+    "hint": "Se vale no poder elegir solo uno."
+  },
+  {
+    "id": 5,
+    "key": "special_songs",
+    "title": "Canciones especiales",
+    "text": "¿Hay alguna canción que te recuerde a mí o que te gustaría dedicarme?",
+    "cat": "heart",
+    "kind": "music",
+    "hint": "Si se te ocurre alguna, te leo ♡"
+  },
+  {
+    "id": 6,
+    "key": "favorite_colors",
+    "title": "Colores",
+    "text": "Si pudieras pintar todo tu mundo de tres colores, ¿cuáles serían?",
+    "cat": "paint",
+    "kind": "colors",
+    "hint": "Una mini paleta muy tú."
+  },
+  {
+    "id": 7,
+    "key": "favorite_flowers",
+    "title": "Flores",
+    "text": "Si algún día recibieras un ramo de flores, ¿qué flores te gustaría que tuviera?",
+    "cat": "flowers",
+    "kind": "text",
+    "hint": "No necesitas saber sus nombres exactos.",
+    "cat_image": "flower-friend.jpg"
+  },
+  {
+    "id": 8,
+    "key": "favorite_animals",
+    "title": "Animalitos",
+    "text": "¿Qué animalito te parece demasiado adorable?",
+    "cat": "heart",
+    "kind": "text",
+    "hint": "Este gatito tiene una opinión al respecto…"
+  },
+  {
+    "id": 9,
+    "key": "favorite_characters",
+    "title": "Personajes",
+    "text": "¿Hay algún personaje de una serie, película o anime que te encante?",
+    "cat": "star",
+    "kind": "text",
+    "hint": "El que te hace decir «es que lo amo»."
+  },
+  {
+    "id": 10,
+    "key": "favorite_sweets",
+    "title": "Antojitos",
+    "text": "Si apareciera con una bolsita llena de tus dulces favoritos, ¿qué tendría que llevar?",
+    "cat": "candy",
+    "kind": "text",
+    "hint": "Esta pregunta puede dar hambre JAJAJA."
+  },
+  {
+    "id": 11,
+    "key": "favorite_plushie",
+    "title": "Peluches",
+    "text": "Si pudieras escoger cualquier peluche del mundo, ¿cómo sería?",
+    "cat": "heart",
+    "kind": "text",
+    "hint": "Tamaño, forma, color… tú imagínalo."
+  },
+  {
+    "id": 12,
+    "key": "favorite_places",
+    "title": "Lugares",
+    "text": "Si pudiéramos pasar una tarde juntos en cualquier lugar, ¿dónde sería?",
+    "cat": "star",
+    "kind": "text",
+    "hint": "Un lugar cerquita o al otro lado del mundo."
+  },
+  {
+    "id": 13,
+    "key": "little_details",
+    "title": "Detallitos",
+    "text": "¿Qué pequeños detalles te hacen ilusión, aunque sean muy simples?",
+    "cat": "flowers",
+    "kind": "text",
+    "hint": "A veces las cositas pequeñas son las más bonitas."
+  },
+  {
+    "id": 14,
+    "key": "favorite_memories",
+    "title": "Recuerdos",
+    "text": "De todos los momentos que hemos pasado juntos, ¿hay alguno que te guste recordar especialmente?",
+    "cat": "heart",
+    "kind": "text",
+    "hint": "Si te apetece, cuéntamelo."
+  },
+  {
+    "id": 15,
+    "key": "things_to_do_together",
+    "title": "Cosas pendientes",
+    "text": "¿Qué es algo que te gustaría que hiciéramos juntos algún día?",
+    "cat": "star",
+    "kind": "text",
+    "hint": "Se aceptan ideas pequeñitas y grandes."
+  },
+  {
+    "id": 16,
+    "key": "favorite_atmosphere",
+    "title": "Ambiente",
+    "text": "¿Qué te gusta más: los atardeceres, las noches estrelladas, los días lluviosos o los días soleados?",
+    "cat": "sleep",
+    "kind": "multi",
+    "hint": "Puedes elegir más de uno, obvio.",
+    "options": [
+      "Los atardeceres",
+      "Las noches estrelladas",
+      "Los días lluviosos",
+      "Los días soleados"
+    ]
+  },
+  {
+    "id": 17,
+    "key": "favorite_food",
+    "title": "Comida",
+    "text": "Si algún día saliéramos a comer, ¿qué comida elegirías?",
+    "cat": "candy",
+    "kind": "text",
+    "hint": "No vale responder «lo que tú quieras»… bueno, sí vale."
+  },
+  {
+    "id": 18,
+    "key": "favorite_accessories",
+    "title": "Accesorios",
+    "text": "¿Te gustan más los accesorios dorados, plateados o ninguno de los dos?",
+    "cat": "star",
+    "kind": "single",
+    "hint": "Cada quien tiene su brillito.",
+    "options": [
+      "Dorados",
+      "Plateados",
+      "Ninguno de los dos"
+    ]
+  },
+  {
+    "id": 19,
+    "key": "favorite_world",
+    "title": "Estética",
+    "text": "Si pudieras vivir dentro del mundo de una película, serie o anime, ¿cuál escogerías?",
+    "cat": "sleep",
+    "kind": "text",
+    "hint": "Por un ratito, imagina que puedes entrar."
+  },
+  {
+    "id": 20,
+    "key": "anything_else",
+    "title": "Una última cosita",
+    "text": "¿Hay algo sobre ti que todavía no sepa y que te gustaría contarme?",
+    "cat": "flowers",
+    "kind": "text",
+    "hint": "Lo que tú quieras. Sin prisa y sin presión ♡"
+  }
+]
