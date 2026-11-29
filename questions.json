@@ -106,7 +106,7 @@
     "id": 10,
     "key": "favorite_flowers",
     "title": "Flores",
-    "text": "¿Qué flores te gustan más?",
+    "text": "Si pudieras armar el ramo de flores más bonito del mundo, ¿qué flores tendría?",
     "cat": "flowers",
     "kind": "text",
     "hint": "Puedes saltar esta pregunta si prefieres.",
