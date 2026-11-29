@@ -17,3 +17,5 @@ dist/
 .netlify/
 
 .codex-backups/
+
+node_modules/

@@ -19,7 +19,7 @@ from flask import Flask, abort, jsonify, redirect, render_template, request, ses
 from werkzeug.exceptions import HTTPException
 
 ROOT = Path(__file__).resolve().parent
-QUESTIONS = json.loads((ROOT / 'questions.json').read_text(encoding='utf-8'))
+from survey_model import QUESTIONS, TOTAL, SURVEY_VERSION, clean_answer as validate_answer, statistics
 BY_ID = {q['id']: q for q in QUESTIONS}
 load_dotenv(ROOT / '.env')
 
@@ -94,6 +94,18 @@ def create_app(config=None):
                 answer TEXT NOT NULL, confirmed_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                 PRIMARY KEY (session_id, question_id)
             );
+            CREATE TABLE IF NOT EXISTS survey_answers (
+                session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                question_id INTEGER NOT NULL CHECK(question_id BETWEEN 1 AND 26),
+                question_key TEXT NOT NULL, question_text TEXT NOT NULL,
+                answer TEXT NOT NULL, confirmed_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+                PRIMARY KEY (session_id, question_id)
+            );
+            CREATE TABLE IF NOT EXISTS survey_progress (
+                session_id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
+                position INTEGER NOT NULL DEFAULT -1, visited INTEGER NOT NULL DEFAULT 0,
+                completed_at TEXT
+            );
         """)
 
     def current(create=False):
@@ -150,48 +162,41 @@ def create_app(config=None):
         return value
 
     def position(value):
-        if type(value) is not int or not 0 <= value <= 20:
+        if type(value) is not int or not 0 <= value <= TOTAL:
             abort(400, description='Posición de encuesta no válida.')
         return value
 
     def clean_answer(q, value):
-        if not isinstance(value, dict) or set(value) - {'text', 'links', 'choices', 'colors'}:
-            abort(400, description='Formato de respuesta no válido.')
-        text = value.get('text', '')
-        if not isinstance(text, str) or len(text) > 4000:
-            abort(400, description='La respuesta debe tener como máximo 4000 caracteres.')
-        result = {'text': text.strip()}
-        for field, maximum in (('links', 5), ('choices', 4), ('colors', 3)):
-            items = value.get(field, [])
-            if not isinstance(items, list) or len(items) > maximum or any(not isinstance(x, str) or len(x) > (500 if field == 'links' else 80) for x in items):
-                abort(400, description=f'El campo {field} no es válido.')
-            items = list(dict.fromkeys(x.strip() for x in items if x.strip()))
-            if items and ((field == 'links' and q['kind'] != 'music') or (field == 'colors' and q['kind'] != 'colors') or (field == 'choices' and q['kind'] not in ('single', 'multi'))):
-                abort(400, description='Este campo no corresponde a la pregunta.')
-            if field == 'links':
-                for link in items:
-                    try:
-                        u = urlparse(link)
-                        host = u.hostname
-                    except ValueError:
-                        abort(400, description='Enlace no válido.')
-                    if u.scheme != 'https' or host not in ('open.spotify.com', 'spotify.com', 'www.spotify.com', 'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'music.youtube.com') or u.username or u.password:
-                        abort(400, description='Usa enlaces HTTPS de Spotify o YouTube.')
-            if field == 'choices' and (any(x not in q.get('options', []) for x in items) or (q['kind'] == 'single' and len(items) > 1)):
-                abort(400, description='Elige una de las opciones disponibles.')
-            if items:
-                result[field] = items
-        return result
+        try:
+            return validate_answer(q, value)
+        except ValueError as exc:
+            abort(400, description=str(exc))
 
     def snapshot(row, conn):
-        responses = {}
-        for a in conn.execute('SELECT * FROM answers WHERE session_id=? ORDER BY question_id', (row['id'],)):
-            responses[a['question_key']] = dict(question_id=a['question_id'], question=a['question_text'],
+        def responses_from(table):
+            return {a['question_key']: dict(question_id=a['question_id'], question=a['question_text'],
                 answer=json.loads(a['answer']), confirmed_at=a['confirmed_at'], updated_at=a['updated_at'], session_id=a['session_id'])
-        answered = sum(bool(a['answer'].get('text') or a['answer'].get('choices') or a['answer'].get('colors') or a['answer'].get('links')) for a in responses.values())
-        return dict(session_id=row['id'], position=row['position'], completed=bool(row['completed_at']),
-                    completed_at=row['completed_at'], updated_at=row['updated_at'],
-                    answered=answered, pending=20-answered, total=20, responses=responses)
+                for a in conn.execute(f'SELECT * FROM {table} WHERE session_id=? ORDER BY question_id', (row['id'],))}
+        responses = responses_from('survey_answers')
+        previous = responses_from('answers')
+        progress = conn.execute('SELECT * FROM survey_progress WHERE session_id=?', (row['id'],)).fetchone()
+        pos = progress['position'] if progress else -1
+        visited = progress['visited'] if progress else 0
+        completed = progress['completed_at'] if progress else None
+        result = dict(session_id=row['id'], survey_version=SURVEY_VERSION, position=pos,
+            visited=visited, completed=bool(completed), completed_at=completed,
+            updated_at=row['updated_at'], responses=responses, **statistics(responses, visited))
+        if previous:
+            result['legacy_responses'] = previous
+            result['legacy_progress'] = dict(position=row['position'], completed_at=row['completed_at'])
+        return result
+
+    def update_progress(conn, sid, pos, timestamp):
+        conn.execute("""INSERT INTO survey_progress(session_id,position,visited,completed_at) VALUES (?,?,?,?)
+            ON CONFLICT(session_id) DO UPDATE SET position=excluded.position,
+            visited=MAX(survey_progress.visited,excluded.visited),completed_at=excluded.completed_at""",
+            (sid, pos, pos, timestamp if pos == TOTAL else None))
+        conn.execute('UPDATE sessions SET updated_at=? WHERE id=?', (timestamp, sid))
 
     @app.after_request
     def secure(response):
@@ -258,13 +263,12 @@ def create_app(config=None):
         encoded = json.dumps(result, ensure_ascii=False, sort_keys=True)
         with db() as conn:
             conn.execute("""
-                INSERT INTO answers VALUES (?,?,?,?,?,?,?)
+                INSERT INTO survey_answers VALUES (?,?,?,?,?,?,?)
                 ON CONFLICT(session_id, question_id) DO UPDATE SET
                 answer=excluded.answer, updated_at=excluded.updated_at
-                WHERE answers.answer != excluded.answer
+                WHERE survey_answers.answer != excluded.answer
             """, (row['id'], qid, q['key'], q['text'], encoded, timestamp, timestamp))
-            conn.execute('UPDATE sessions SET position=?, updated_at=?, completed_at=? WHERE id=?',
-                         (pos, timestamp, timestamp if pos == 20 else None, row['id']))
+            update_progress(conn, row['id'], pos, timestamp)
         return jsonify(saved=True)
 
     @app.post('/api/progress')
@@ -277,8 +281,7 @@ def create_app(config=None):
         pos = position(value['position'])
         timestamp = now()
         with db() as conn:
-            conn.execute('UPDATE sessions SET position=?, updated_at=?, completed_at=? WHERE id=?',
-                         (pos, timestamp, timestamp if pos == 20 else None, row['id']))
+            update_progress(conn, row['id'], pos, timestamp)
         return jsonify(saved=True)
 
     @app.delete('/api/answers')
@@ -287,6 +290,8 @@ def create_app(config=None):
         csrf()
         with db() as conn:
             conn.execute('DELETE FROM answers WHERE session_id=?', (row['id'],))
+            conn.execute('DELETE FROM survey_answers WHERE session_id=?', (row['id'],))
+            conn.execute('DELETE FROM survey_progress WHERE session_id=?', (row['id'],))
             conn.execute('UPDATE sessions SET position=-1, completed_at=NULL, updated_at=? WHERE id=?', (now(), row['id']))
         return jsonify(deleted=True)
 
@@ -296,7 +301,7 @@ def create_app(config=None):
     def export():
         with db() as conn:
             rows = conn.execute("SELECT * FROM sessions WHERE invitation_hash=? OR invitation_hash LIKE 'open:%' ORDER BY created_at", (invitation_hash(),)).fetchall()
-            result = dict(exported_at=now(), total_questions=20, sessions=[snapshot(row, conn) for row in rows])
+            result = dict(exported_at=now(), total_questions=TOTAL, sessions=[snapshot(row, conn) for row in rows])
         response = jsonify(result)
         if request.path.endswith('/export'):
             response.headers['Content-Disposition'] = 'attachment; filename=respuestas.json'

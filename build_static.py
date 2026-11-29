@@ -11,13 +11,14 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 ROOT = Path(__file__).resolve().parent
 
 
-def build(origin, output=None):
-    origin = origin.rstrip('/')
-    parsed = urlparse(origin)
-    if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or
-            parsed.password or parsed.path or parsed.query or parsed.fragment or
-            any(char.isspace() for char in origin)):
-        raise ValueError('Configura API_ORIGIN con el origen HTTPS de Flask, sin rutas, por ejemplo https://tu-backend.onrender.com')
+def build(origin=None, output=None):
+    if origin is not None:
+        origin = origin.rstrip('/')
+        parsed = urlparse(origin)
+        if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or
+                parsed.password or parsed.path or parsed.query or parsed.fragment or
+                any(char.isspace() for char in origin)):
+            raise ValueError('El backend externo opcional debe ser un origen HTTPS sin rutas.')
     output = Path(output) if output else ROOT / 'dist'
     # Regenerar desde cero impide publicar archivos antiguos por accidente.
     if output.resolve() in (ROOT.resolve(), ROOT.parent.resolve(), Path('/')):
@@ -30,12 +31,13 @@ def build(origin, output=None):
     env = Environment(loader=FileSystemLoader(ROOT / 'templates'), autoescape=select_autoescape(['html']))
     env.globals['url_for'] = lambda endpoint, filename: '/static/' + filename
     (output / 'index.html').write_text(env.get_template('index.html').render(), encoding='utf-8')
-    # Mantener /api en el destino. 200! fuerza el proxy sin cambiar la URL.
-    # Los endpoints administrativos se consultan directamente en Flask.
     (output / '404.html').write_text(env.get_template('unavailable.html').render(), encoding='utf-8')
-    (output / '_redirects').write_text(
-        '/api/admin/* /404.html 404!\n'
-        f'/api/* {origin}/api/:splat 200!\n', encoding='utf-8')
+    # En Netlify las rutas /api/* las resuelve la función nativa api.mjs.
+    # El parámetro origin conserva compatibilidad con el modo externo opcional.
+    if origin is not None:
+        (output / '_redirects').write_text(
+            '/api/admin/* /404.html 404!\n'
+            f'/api/* {origin}/api/:splat 200!\n', encoding='utf-8')
     # Las respuestas dinámicas devuelven además no-store desde Flask.
     (output / '_headers').write_text('''/*
   X-Content-Type-Options: nosniff
@@ -52,13 +54,13 @@ def build(origin, output=None):
 def main():
     load_dotenv(ROOT / '.env')
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--api-origin', default=os.getenv('API_ORIGIN', ''))
+    parser.add_argument('--api-origin', default=None)
     args = parser.parse_args()
     try:
         output = build(args.api_origin)
     except ValueError as error:
         parser.error(str(error))
-    print(f'Página generada en {output}. Publica solo esa carpeta en Netlify.')
+    print(f'Página generada en {output}. El despliegue de Netlify incluye también netlify/functions y package.json desde el repositorio.')
 
 
 if __name__ == '__main__':

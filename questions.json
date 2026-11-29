@@ -1,194 +1,289 @@
 [
   {
     "id": 1,
-    "key": "favorite_movies_and_series",
+    "key": "favorite_movies_series",
     "title": "Películas y series",
-    "text": "Me dijiste que te gustaba mucho ver series y pelis, pero nunca me dijiste cuáles. ¿Cuáles son tus favoritas?",
+    "text": "Me dijiste que te gustaba mucho ver series y pelis, pero nunca me dijiste cuáles, ¿cuáles son tus favoritas?",
     "cat": "popcorn",
-    "kind": "text",
-    "hint": "Una serie, una peli… o una lista larguísima."
+    "kind": "list",
+    "hint": "Puedes añadir varios títulos.",
+    "list_label": "Títulos",
+    "cat_image": "reference-snack.jpg"
   },
   {
     "id": 2,
-    "key": "movie_together",
-    "title": "Una peli juntos",
-    "text": "Si pudiéramos ver una película juntos, ¿cuál escogerías?",
-    "cat": "popcorn",
-    "kind": "text",
-    "hint": "Yo pongo las palomitas ♡"
+    "key": "favorite_songs",
+    "title": "Canciones",
+    "text": "¿Cuáles son tus canciones favoritas?",
+    "cat": "music",
+    "kind": "music",
+    "hint": "Añade las canciones que quieras y, si te apetece, sus enlaces.",
+    "list_label": "Canciones",
+    "cat_image": "reference-music.jpg"
   },
   {
     "id": 3,
-    "key": "favorite_songs",
-    "title": "Música",
-    "text": "Tengo curiosidad, ¿qué canciones podrías escuchar mil veces sin aburrirte?",
-    "cat": "music",
-    "kind": "music",
-    "hint": "Aquí caben todos tus temazos."
+    "key": "childhood_interests",
+    "title": "De pequeña",
+    "text": "¿Qué cosas te gustaban mucho de chiquita?",
+    "cat": "heart",
+    "kind": "text",
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-teddy.jpg"
   },
   {
     "id": 4,
-    "key": "favorite_artists",
-    "title": "Artistas",
-    "text": "¿Quién es tu artista o grupo favorito? Puedes poner varios si no te decides JAJAJA.",
-    "cat": "music",
-    "kind": "music",
-    "hint": "Se vale no poder elegir solo uno."
+    "key": "plays_video_games",
+    "title": "Videojuegos",
+    "text": "¿Juegas algún videojuego?",
+    "cat": "star",
+    "kind": "single",
+    "hint": "Si eliges «No», se guarda esa opción y pasamos a la siguiente.",
+    "options": [
+      "Sí",
+      "No"
+    ],
+    "followup": {
+      "key": "favorite_video_games",
+      "text": "¿Cuáles juegas o cuáles son tus favoritos?",
+      "kind": "list",
+      "list_label": "Videojuegos"
+    },
+    "cat_image": "reference-gamer.jpg"
   },
   {
     "id": 5,
-    "key": "special_songs",
-    "title": "Canciones especiales",
-    "text": "¿Hay alguna canción que te recuerde a mí o que te gustaría dedicarme?",
-    "cat": "heart",
-    "kind": "music",
-    "hint": "Si se te ocurre alguna, te leo ♡"
+    "key": "learning_interests",
+    "title": "Aprender",
+    "text": "¿Qué cosas te gustaría aprender?",
+    "cat": "paint",
+    "kind": "text",
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-reader.jpg"
   },
   {
     "id": 6,
-    "key": "favorite_colors",
-    "title": "Colores",
-    "text": "Si pudieras pintar todo tu mundo de tres colores, ¿cuáles serían?",
-    "cat": "paint",
-    "kind": "colors",
-    "hint": "Una mini paleta muy tú."
+    "key": "dream_destination",
+    "title": "Lugares",
+    "text": "¿Qué lugar tienes muchas ganas de conocer?",
+    "cat": "star",
+    "kind": "text",
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-teddy.jpg"
   },
   {
     "id": 7,
-    "key": "favorite_flowers",
-    "title": "Flores",
-    "text": "Si algún día recibieras un ramo de flores, ¿qué flores te gustaría que tuviera?",
-    "cat": "flowers",
+    "key": "perfect_day",
+    "title": "Un día perfecto",
+    "text": "¿Cómo sería un día perfecto para ti?",
+    "cat": "sleep",
     "kind": "text",
-    "hint": "No necesitas saber sus nombres exactos.",
-    "cat_image": "flower-friend.jpg"
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-sleep.jpg"
   },
   {
     "id": 8,
-    "key": "favorite_animals",
-    "title": "Animalitos",
-    "text": "¿Qué animalito te parece demasiado adorable?",
-    "cat": "heart",
-    "kind": "text",
-    "hint": "Este gatito tiene una opinión al respecto…"
+    "key": "meaningful_movie",
+    "title": "Películas",
+    "text": "¿Hay alguna película que te haya marcado mucho?",
+    "cat": "popcorn",
+    "kind": "list",
+    "hint": "Puedes añadir varios títulos.",
+    "list_label": "Títulos",
+    "cat_image": "reference-snack.jpg"
   },
   {
     "id": 9,
-    "key": "favorite_characters",
-    "title": "Personajes",
-    "text": "¿Hay algún personaje de una serie, película o anime que te encante?",
-    "cat": "star",
-    "kind": "text",
-    "hint": "El que te hace decir «es que lo amo»."
+    "key": "favorite_colors",
+    "title": "Colores",
+    "text": "¿Cuáles son tus colores favoritos?",
+    "cat": "paint",
+    "kind": "colors",
+    "hint": "Elige hasta tres colores o escribe otros.",
+    "cat_image": "reference-reader.jpg"
   },
   {
     "id": 10,
-    "key": "favorite_sweets",
-    "title": "Antojitos",
-    "text": "Si apareciera con una bolsita llena de tus dulces favoritos, ¿qué tendría que llevar?",
-    "cat": "candy",
+    "key": "favorite_flowers",
+    "title": "Flores",
+    "text": "¿Qué flores te gustan más?",
+    "cat": "flowers",
     "kind": "text",
-    "hint": "Esta pregunta puede dar hambre JAJAJA."
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "flower-friend.jpg"
   },
   {
     "id": 11,
-    "key": "favorite_plushie",
-    "title": "Peluches",
-    "text": "Si pudieras escoger cualquier peluche del mundo, ¿cómo sería?",
-    "cat": "heart",
+    "key": "favorite_sweets",
+    "title": "Dulces",
+    "text": "¿Qué dulces o chocolates te gustan?",
+    "cat": "candy",
     "kind": "text",
-    "hint": "Tamaño, forma, color… tú imagínalo."
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-snack.jpg"
   },
   {
     "id": 12,
-    "key": "favorite_places",
-    "title": "Lugares",
-    "text": "Si pudiéramos pasar una tarde juntos en cualquier lugar, ¿dónde sería?",
+    "key": "favorite_character",
+    "title": "Personajes",
+    "text": "¿Tienes algún personaje favorito?",
     "cat": "star",
     "kind": "text",
-    "hint": "Un lugar cerquita o al otro lado del mundo."
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-teddy.jpg"
   },
   {
     "id": 13,
-    "key": "little_details",
-    "title": "Detallitos",
-    "text": "¿Qué pequeños detalles te hacen ilusión, aunque sean muy simples?",
+    "key": "favorite_fragrance",
+    "title": "Aromas",
+    "text": "¿Hay algún aroma o perfume que te guste mucho?",
     "cat": "flowers",
     "kind": "text",
-    "hint": "A veces las cositas pequeñas son las más bonitas."
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "for-you.jpg"
   },
   {
     "id": 14,
-    "key": "favorite_memories",
-    "title": "Recuerdos",
-    "text": "De todos los momentos que hemos pasado juntos, ¿hay alguno que te guste recordar especialmente?",
-    "cat": "heart",
+    "key": "music_genres",
+    "title": "Música",
+    "text": "¿Qué géneros de música te gustan más?",
+    "cat": "music",
     "kind": "text",
-    "hint": "Si te apetece, cuéntamelo."
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-music.jpg"
   },
   {
     "id": 15,
-    "key": "things_to_do_together",
-    "title": "Cosas pendientes",
-    "text": "¿Qué es algo que te gustaría que hiciéramos juntos algún día?",
-    "cat": "star",
+    "key": "childhood_cartoon",
+    "title": "Caricaturas",
+    "text": "¿Tienes alguna caricatura favorita de cuando eras pequeña?",
+    "cat": "popcorn",
     "kind": "text",
-    "hint": "Se aceptan ideas pequeñitas y grandes."
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-snack.jpg"
   },
   {
     "id": 16,
-    "key": "favorite_atmosphere",
-    "title": "Ambiente",
-    "text": "¿Qué te gusta más: los atardeceres, las noches estrelladas, los días lluviosos o los días soleados?",
-    "cat": "sleep",
-    "kind": "multi",
-    "hint": "Puedes elegir más de uno, obvio.",
-    "options": [
-      "Los atardeceres",
-      "Las noches estrelladas",
-      "Los días lluviosos",
-      "Los días soleados"
-    ]
+    "key": "movie_to_rewatch",
+    "title": "Volver a verla",
+    "text": "¿Qué película te gustaría volver a ver como si fuera la primera vez?",
+    "cat": "popcorn",
+    "kind": "list",
+    "hint": "Puedes añadir varios títulos.",
+    "list_label": "Títulos",
+    "cat_image": "reference-snack.jpg"
   },
   {
     "id": 17,
-    "key": "favorite_food",
-    "title": "Comida",
-    "text": "Si algún día saliéramos a comer, ¿qué comida elegirías?",
-    "cat": "candy",
+    "key": "clothing_style",
+    "title": "Ropa",
+    "text": "¿Qué tipo de ropa te gusta usar?",
+    "cat": "heart",
     "kind": "text",
-    "hint": "No vale responder «lo que tú quieras»… bueno, sí vale."
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-teddy.jpg"
   },
   {
     "id": 18,
-    "key": "favorite_accessories",
-    "title": "Accesorios",
-    "text": "¿Te gustan más los accesorios dorados, plateados o ninguno de los dos?",
+    "key": "favorite_brands",
+    "title": "Marcas",
+    "text": "¿Tienes alguna marca que te guste mucho?",
     "cat": "star",
-    "kind": "single",
-    "hint": "Cada quien tiene su brillito.",
-    "options": [
-      "Dorados",
-      "Plateados",
-      "Ninguno de los dos"
-    ]
+    "kind": "text",
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-teddy.jpg"
   },
   {
     "id": 19,
-    "key": "favorite_world",
-    "title": "Estética",
-    "text": "Si pudieras vivir dentro del mundo de una película, serie o anime, ¿cuál escogerías?",
-    "cat": "sleep",
+    "key": "favorite_drinks",
+    "title": "Bebidas",
+    "text": "¿Qué te gusta tomar? Tipo café, frappés, jugos, etc.",
+    "cat": "candy",
     "kind": "text",
-    "hint": "Por un ratito, imagina que puedes entrar."
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-snack.jpg"
   },
   {
     "id": 20,
-    "key": "anything_else",
-    "title": "Una última cosita",
-    "text": "¿Hay algo sobre ti que todavía no sepa y que te gustaría contarme?",
+    "key": "likes_handmade_gifts",
+    "title": "Hechos a mano",
+    "text": "¿Te gustan los regalos hechos a mano?",
+    "cat": "heart",
+    "kind": "single",
+    "hint": "Puedes añadir una explicación si te apetece.",
+    "options": [
+      "Sí",
+      "No"
+    ],
+    "cat_image": "reference-teddy.jpg"
+  },
+  {
+    "id": 21,
+    "key": "dream_concert",
+    "title": "Conciertos",
+    "text": "¿Hay algún artista al que te gustaría ver en concierto?",
+    "cat": "music",
+    "kind": "text",
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-music.jpg"
+  },
+  {
+    "id": 22,
+    "key": "likes_reading",
+    "title": "Lectura",
+    "text": "¿Te gusta leer?",
+    "cat": "sleep",
+    "kind": "single",
+    "hint": "Si eliges «No», se guarda esa opción y pasamos a la siguiente.",
+    "options": [
+      "Sí",
+      "No"
+    ],
+    "followup": {
+      "key": "favorite_book",
+      "text": "¿Cuál es tu libro favorito?",
+      "kind": "text"
+    },
+    "cat_image": "reference-reader.jpg"
+  },
+  {
+    "id": 23,
+    "key": "favorite_accessories",
+    "title": "Accesorios",
+    "text": "¿Qué tipo de accesorios sueles usar?",
+    "cat": "star",
+    "kind": "text",
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-teddy.jpg"
+  },
+  {
+    "id": 24,
+    "key": "room_decoration",
+    "title": "Tu cuarto",
+    "text": "¿Qué cosas te gusta tener para decorar tu cuarto?",
     "cat": "flowers",
     "kind": "text",
-    "hint": "Lo que tú quieras. Sin prisa y sin presión ♡"
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "for-you.jpg"
+  },
+  {
+    "id": 25,
+    "key": "favorite_quote",
+    "title": "Frases",
+    "text": "¿Hay alguna frase de una película, serie o canción que te guste mucho?",
+    "cat": "music",
+    "kind": "text",
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-reader.jpg"
+  },
+  {
+    "id": 26,
+    "key": "outdoor_activities",
+    "title": "Al salir",
+    "text": "¿Qué actividades disfrutas más cuando sales?",
+    "cat": "star",
+    "kind": "text",
+    "hint": "Puedes saltar esta pregunta si prefieres.",
+    "cat_image": "reference-teddy.jpg"
   }
 ]

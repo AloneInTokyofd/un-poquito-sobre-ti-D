@@ -3,9 +3,18 @@ import json
 import os
 import tempfile
 import time
+import sys
+import importlib.util
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
+
+# Keep the documented `python3 monitor.py` command usable with the existing
+# project environment; never install packages or change the user's global Python.
+if __name__ == '__main__' and any(importlib.util.find_spec(name) is None for name in ('requests', 'dotenv', 'rich')):
+    interpreter = Path(__file__).resolve().parent / '.venv/bin/python'
+    if interpreter.is_file() and Path(sys.prefix).resolve() != interpreter.parent.parent.resolve():
+        os.execv(str(interpreter), [str(interpreter), str(Path(__file__).resolve()), *sys.argv[1:]])
 
 import requests
 from dotenv import load_dotenv
@@ -16,7 +25,7 @@ from rich.table import Table
 from rich.text import Text
 
 ROOT = Path(__file__).resolve().parent
-QUESTIONS = json.loads((ROOT / 'questions.json').read_text(encoding='utf-8'))
+from survey_model import QUESTIONS, TOTAL, SURVEY_VERSION
 POLL_SECONDS = 30
 
 
@@ -40,6 +49,9 @@ def atomic_export(data, path):
 def change_styles(previous, current):
     """Comparar contenido evita marcar cambios solo por fecha de exportación."""
     old = {(s['session_id'], key): value['answer'] for s in (previous or {}).get('sessions', []) for key, value in s['responses'].items()}
+    old_children = {(s['session_id'], child): value
+        for s in (previous or {}).get('sessions', []) for a in s['responses'].values()
+        for child, value in a['answer'].get('followup', {}).items()}
     styles = {}
     for s in current['sessions']:
         for key, value in s['responses'].items():
@@ -48,6 +60,12 @@ def change_styles(previous, current):
                 styles[identity] = 'green'
             elif old[identity] != value['answer']:
                 styles[identity] = 'yellow'
+            for child, answer in value['answer'].get('followup', {}).items():
+                child_identity = (s['session_id'], child)
+                if child_identity not in old_children:
+                    styles[child_identity] = 'green'
+                elif old_children[child_identity] != answer:
+                    styles[child_identity] = 'yellow'
     return styles
 
 
@@ -73,7 +91,7 @@ def notification_summary(previous, current):
 
 def format_answer(answer):
     parts = [answer.get('text', '')]
-    for field in ('choices', 'colors', 'links'):
+    for field in ('items', 'choices', 'colors', 'links'):
         parts.extend(answer.get(field, []))
     return '\n'.join(x for x in parts if x) or 'Confirmada en blanco (opcional)'
 
@@ -94,12 +112,21 @@ def display(data, connected, status, countdown, updated, styles, last_notice=Non
         table.add_column('Pregunta', ratio=2)
         table.add_column('Respuesta', ratio=3)
         table.add_column('Última modificación (UTC)', width=25)
-        for q in QUESTIONS:
+        displayed_questions = QUESTIONS
+        if s.get('survey_version', 1) != SURVEY_VERSION:
+            displayed_questions = [dict(id=a['question_id'], key=key, text=a['question']) for key, a in s['responses'].items()]
+        for q in displayed_questions:
             a = s['responses'].get(q['key'])
             style = styles.get((s['session_id'], q['key']), '')
             table.add_row(Text(f"{q['id']}. {q['text']}"), Text(format_answer(a['answer']) if a else 'Sin respuesta', style=style), Text(a['updated_at'] if a else '—', style='dim'))
-        visited = max(0, s['position'])
-        summary = f"{'Finalizada ♡' if s['completed'] else 'En curso'} · recorrido {visited}/20 · {s['answered']} respondidas · {s['pending']} pendientes\nSesión {s['session_id']}"
+            child = q.get('followup')
+            if child and a and a['answer'].get('choices') == ['Sí']:
+                extra = a['answer'].get('followup', {}).get(child['key'])
+                table.add_row(Text('  ↳ ' + child['text']), Text(format_answer(extra) if extra else 'Sin respuesta'), Text(a['updated_at']), style=styles.get((s['session_id'], child['key']), ''))
+        visited = min(s.get('total', TOTAL), max(0, s['position']))
+        summary = f"{'Finalizada ♡' if s['completed'] else 'En curso'} · recorrido {visited}/{s.get('total', TOTAL)} · {s['answered']} respondidas · {s['pending']} pendientes · {s.get('skipped', 0)} omitidas\nSesión {s['session_id']}"
+        if s.get('legacy_responses'):
+            summary += f"\n{len(s['legacy_responses'])} respuestas de la edición anterior conservadas en el JSON."
         panels.extend([Panel(Text(summary), border_style='green' if s['completed'] else 'magenta'), table])
     panels.append(Text('Verde: nueva · Amarillo: modificada · Fechas en UTC · Ctrl+C para salir', style='dim'))
     return Group(*panels)

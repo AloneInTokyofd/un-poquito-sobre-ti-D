@@ -22,43 +22,50 @@
         <h1>Un poquito más<br>sobre ti <span>♡</span></h1>
         <p class="intro">Hice esta cosita porque quiero conocerte un poquito más. Son algunas preguntas sobre ti y las cosas que te gustan. Espero que te diviertas respondiéndolas ♡</p>
         <button class="primary" id="start">Empezar <span aria-hidden="true">♡</span></button>
-        <div class="welcome-details"><span>20 preguntitas</span><span aria-hidden="true">✿</span><span>a tu ritmo</span><span aria-hidden="true">✿</span><span>sin presión</span></div>
-        <p class="privacy-note">Todas las preguntas son opcionales. Al avanzar, tus respuestas se guardan y yo podré leerlas. Puedes cambiarlas o borrarlas cuando quieras.</p>
+        <div class="welcome-details"><span>26 preguntas</span></div>
+        <p class="privacy-note">Las respuestas que confirmes se guardan y puedo leerlas. (ya veras en un futuro no muy lejano para que te pregunto todo esto jeje)</p>
       </section>
       <section id="survey" class="screen" hidden>
-        <div class="progress-top"><span id="question-count"></span><span id="progress-note">poquito a poquito ♡</span></div>
-        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Progreso de la encuesta" aria-valuemin="0" aria-valuemax="20"><div id="progress-fill"></div><span class="progress-heart" aria-hidden="true">♥</span></div>
+        <div class="progress-top"><span id="question-count"></span></div>
+        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Progreso de la encuesta" aria-valuemin="0" aria-valuemax="26"><div id="progress-fill"></div><span class="progress-heart" aria-hidden="true">♥</span></div>
         <div class="question-heading"><span id="category" class="eyebrow"></span><span class="question-cat-frame"><img id="question-cat" alt="" class="question-cat"></span></div>
         <h2 id="question-text" tabindex="-1"></h2>
-        <p id="hint" class="hint"></p>
+        <p id="hint" class="hint" hidden></p>
         <form id="answer-form">
-          <div id="choice-options" class="choice-options"></div>
+          <div id="choice-options" class="choice-options" role="group" aria-label="Opciones de respuesta"></div>
           <div id="color-picker" hidden>
             <div id="swatches" class="swatches" aria-label="Colores sugeridos"></div>
             <label for="custom-color">¿Otro color? Escríbelo aquí</label>
             <div class="custom-color"><input id="custom-color" type="text" maxlength="80" placeholder="Lavanda, azul cielo…"><button id="add-color" type="button" class="small-button">Añadir</button></div>
             <div id="selected-colors" class="selected-colors" aria-live="polite"></div>
-            <p class="field-note">Elige hasta tres colores. Toca un color elegido para quitarlo.</p>
+
           </div>
-          <div id="text-field"><label for="answer" id="answer-label">Te leo ♡</label><textarea id="answer" maxlength="4000" rows="4" placeholder="Escribe aquí lo que se te ocurra…"></textarea><span class="counter" id="counter">0 / 4000</span></div>
-          <div id="music-field" hidden><label for="music-links">¿Me compartes cómo suena? <span class="optional">(opcional)</span></label><textarea id="music-links" rows="2" maxlength="2504" placeholder="Pega enlaces de Spotify o YouTube, uno por línea"></textarea><p class="field-note">Hasta 5 enlaces. También puedes escribir solo los nombres arriba.</p></div>
+          <div id="list-field" hidden><label id="list-label">Títulos</label><div id="list-items" class="answer-list"></div><button id="add-list-item" type="button" class="small-button">Añadir otro</button></div>
+          <section id="followup-field" class="followup-field" aria-labelledby="followup-title" hidden>
+            <h3 id="followup-title"></h3>
+            <div id="followup-list" class="answer-list" hidden></div>
+            <button id="add-followup-item" type="button" class="small-button" hidden>Añadir otro videojuego</button>
+            <textarea id="followup-answer" rows="3" maxlength="4000" aria-labelledby="followup-title" hidden></textarea>
+
+          </section>
+          <div id="text-field"><label for="answer" id="answer-label">Te leo ♡</label><textarea id="answer" maxlength="4000" rows="4" placeholder="Escribe aquí lo que se te ocurra…"></textarea><span class="counter" id="counter" hidden>0 / 4000</span></div>
+          <div id="music-field" hidden><label for="music-links">Enlaces de Spotify o YouTube <span class="optional">(opcional)</span></label><textarea id="music-links" rows="2" maxlength="2504" placeholder="Pega enlaces de Spotify o YouTube, uno por línea"></textarea></div>
           <div class="navigation"><button type="button" id="back" class="secondary">Anterior</button><button type="submit" id="next" class="primary">Guardar y seguir ♡</button></div>
-          <button type="button" id="skip" class="text-button skip">Prefiero saltar esta</button>
+          <button type="button" id="skip" class="text-button skip">Saltar</button>
         </form>
-        <p class="save-note" id="save-note">Solo se guarda lo que confirmas al avanzar.</p>
+        <p class="save-note" id="save-note" hidden>Solo se guarda lo que confirmas al avanzar.</p>
       </section>
       <section id="finished" class="screen" hidden>
         <div class="eyebrow">UN POQUITO MÁS CERCA</div>
-        <div class="cat-scene final-scene"><img src="/static/images/cats/happy.svg" alt="Gatito feliz rodeado de corazones y flores" class="hero-cat"><span class="floating-heart fh-one" aria-hidden="true">♡</span><span class="floating-heart fh-two" aria-hidden="true">♡</span><span class="floating-heart fh-three" aria-hidden="true">♥</span></div>
+        <div class="cat-scene final-scene"><img src="/static/images/cats/reference-teddy.jpg" alt="Gatito feliz rodeado de corazones y flores" class="hero-cat"><span class="floating-heart fh-one" aria-hidden="true">♡</span><span class="floating-heart fh-two" aria-hidden="true">♡</span><span class="floating-heart fh-three" aria-hidden="true">♥</span></div>
         <h1>Gracias por<br>compartirte <span>♡</span></h1>
         <p class="intro">Gracias por tomarte el tiempo de responder todas estas preguntitas. Me gusta conocer más sobre ti y las cositas que te hacen feliz. Espero que te haya gustado esta pequeña página ♡</p>
-        <p class="finished-note">Tus respuestas confirmadas ya están guardadas.</p>
-        <button id="review" class="primary">Revisar mis respuestas</button>
+        <p id="finished-message" class="finished-note" tabindex="-1">T KIERO MUCHISISISISISISISISISISIMO &lt;3</p>
       </section>
       <p id="error" role="alert" hidden></p>
       <button id="retry" class="secondary" hidden>Volver a intentar</button>
     </article>
-    <footer class="site-footer"><span>cada respuesta es un pedacito de ti ♡</span><button id="privacy" class="text-button">Sobre tus respuestas</button></footer>
+
     <div class="bottom-doodle" aria-hidden="true">✧ <span>♡</span> ✿</div>
   </main>
   <dialog id="privacy-dialog"><h2>Tú decides qué compartir ♡</h2><p>Todo es opcional. Solo guardamos las respuestas que confirmas al avanzar, su fecha y tu progreso. Quien hizo esta página puede leerlas.</p><p>El texto sin confirmar se pierde al salir. No guardamos pulsaciones, ubicación ni datos de tu dispositivo. Este navegador recuerda tus respuestas confirmadas. Si cambias de navegador o borras sus cookies, empezarás una encuesta nueva.</p><p>Puedes borrar lo guardado aquí. Si ya se descargó una copia, pide también que la eliminen.</p><div class="dialog-actions"><button id="close-privacy" class="secondary">Cerrar</button><button id="delete-responses" class="danger">Borrar mis respuestas</button></div></dialog>

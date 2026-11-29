@@ -41,3 +41,29 @@ La configuración predeterminada ahora permite abrir `/` sin invitación. Se eje
 Se generó el build estático con un dominio ficticio de prueba fuera de la entrega. Se abrió localmente ese HTML con la API de Flask, sin pasar por `/i/`: bienvenida y botón Empezar visibles, guardado confirmado, posición recuperada tras recargar y respuesta anterior recuperada al retroceder. Comprobación móvil a 390 px y 320 px; sin desbordamiento horizontal en la pantalla medida a 320 px. Sin errores ni advertencias en la consola durante ese flujo.
 
 La vista local combina los archivos estáticos y Flask para probar el flujo. **No sustituye una publicación real en Netlify**: siguen pendientes configurar el dominio del backend (`API_ORIGIN`), el origen público de Netlify (`BASE_URL`) y verificar cookies y peticiones a través del proxy de producción con HTTPS. No se ha publicado ningún sitio remoto.
+
+## Adaptación a Netlify sin servidor externo
+
+10 pruebas de la API nativa con un almacén simulado y 11 pruebas de Python correctas. Cubren entrada directa, aislamiento de sesiones, recuperación, edición sin duplicados, fechas, idempotencia, exportación protegida, CSRF, cookies manipuladas, origen ajeno, validación de datos, las 20 preguntas, borrado y revocación, y conflictos entre escrituras concurrentes. Se comprobó el build estático sin API_ORIGIN.
+
+La API publicada utiliza Netlify Functions y Netlify Blobs con consistencia fuerte y escrituras condicionales. La base SQLite local se conserva como alternativa de desarrollo y no se sube. Las credenciales no se incorporan al código ni a dist. La comprobación del proveedor real y su despliegue se realiza por separado.
+
+
+## Actualización de 26 preguntas — 29 de noviembre de 2026
+
+Esta comprobación corresponde a la edición de 26 preguntas principales y dos seguimientos, posterior a las pruebas históricas de 20 preguntas descritas arriba.
+
+- 17 pruebas Python y 14 pruebas de la API Netlify aprobadas con almacenamiento de prueba.
+- Navegador Chrome en modo de pruebas: recorrido de las 26 preguntas, Sí/No, recuperación y eliminación de seguimientos, listas, música, colores, explicación opcional, saltos, regreso, finalización y recuperación tras recarga. Comprobados anchos de 320, 390 y 1280 píxeles, sin errores JavaScript ni desbordamiento horizontal en móvil.
+- Monitor ejecutado con `python3 monitor.py` contra un servidor local aislado: exportación inicial y recepción de una respuesta confirmada en la siguiente consulta real de 30 segundos, con JSON de permisos 0600. Reconexión y colores de cambios cubiertos también por pruebas automáticas.
+- Historial de respuestas de la edición anterior preservado y probado en SQLite y en un almacén Netlify simulado. No se modificaron las respuestas reales ni las credenciales del proyecto.
+- Build estático correcto. No se ha desplegado esta edición ni se han probado escrituras contra el sitio público.
+
+
+## Guardado remoto y descarga JSON — 29 de noviembre de 2026
+
+La encuesta y la función nativa se publicaron en https://unpoquitosobreti.netlify.app. Las claves se guardaron como secretos de producción en Netlify; no se incrustaron en HTML, JavaScript ni el repositorio.
+
+Se comprobó el guardado de una respuesta ficticia y su recuperación en otra petición, sin monitor ni servidor local. Se limpiaron únicamente las respuestas de esa sesión técnica. La exportación sin autorización devuelve 401 y `/respuestas.json` no es público (404). El descargador autenticado guardó una copia local y preservó la anterior en `.codex-backups/exports/`.
+
+El guardado remoto no depende de que el Mac esté despierto. La copia local se descarga cuando el Mac está conectado. Las respuestas SQLite anteriores no se migraron a la nube ni se eliminaron. Se conservan 20 pruebas Python y 14 de la API aprobadas, incluyendo errores de conexión, exportación inválida, copias anteriores y el lanzador con rutas que contienen espacios.

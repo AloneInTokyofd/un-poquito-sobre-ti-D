@@ -33,25 +33,25 @@ class SurveyTests(unittest.TestCase):
 
     def test_save_modify_recover_and_export(self):
         self.assertEqual(self.save().status_code, 200)
-        first = self.client.get('/api/state').json['responses']['favorite_movies_and_series']
+        first = self.client.get('/api/state').json['responses']['favorite_movies_series']
         self.assertEqual(first['answer']['text'], 'Mi peli ♡')
         self.assertEqual(self.save(answer={'text':'Otra peli'}).status_code, 200)
         # Nueva instancia simula reinicio; la invitación recupera la misma sesión.
         restarted = create_app(dict(self.app.config)).test_client()
         restarted.get('/i/' + 'i'*40)
         recovered = restarted.get('/api/state').json
-        after = recovered['responses']['favorite_movies_and_series']
+        after = recovered['responses']['favorite_movies_series']
         self.assertEqual(after['answer']['text'], 'Otra peli')
         self.assertEqual(first['confirmed_at'], after['confirmed_at'])
         self.assertNotEqual(first['updated_at'], after['updated_at'])
         self.assertEqual(recovered['position'], 1)
         with closing(sqlite3.connect(self.path)) as conn:
-            self.assertEqual(conn.execute('SELECT count(*) FROM answers').fetchone()[0], 1)
+            self.assertEqual(conn.execute('SELECT count(*) FROM survey_answers').fetchone()[0], 1)
         export = self.client.get('/api/admin/export', headers=self.admin)
         self.assertIn('respuestas.json', export.headers['Content-Disposition'])
         self.assertEqual(export.json['sessions'][0]['answered'], 1)
-        self.assertEqual(export.json['sessions'][0]['pending'], 19)
-        self.assertEqual(export.json['sessions'][0]['responses']['favorite_movies_and_series'], after)
+        self.assertEqual(export.json['sessions'][0]['pending'], 25)
+        self.assertEqual(export.json['sessions'][0]['responses']['favorite_movies_series'], after)
 
     def test_idempotency_and_empty_answer(self):
         self.save()
@@ -61,7 +61,8 @@ class SurveyTests(unittest.TestCase):
         self.save(answer={'text':''})
         state = self.client.get('/api/state').json
         self.assertEqual(state['answered'], 0)
-        self.assertEqual(state['pending'], 20)
+        self.assertEqual(state['pending'], 25)
+        self.assertEqual(state['skipped'], 1)
 
     def test_authentication_csrf_and_revocation(self):
         outsider = self.app.test_client()
@@ -82,18 +83,18 @@ class SurveyTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/state').status_code, 401)
 
     def test_validation(self):
-        bad = [({'text':'x'*4001},1), ({'text':42},1), ({'text':'x','unknown':[]},1), ({'colors':['a','b','c','d']},6), ({'choices':['Inventado']},16), ({'choices':['Dorados','Plateados']},18), ({'links':['https://evil.example']},3), ({'links':['javascript:alert(1)']},3), ({'links':['https://[oops']},3), ({'links':['https://youtube.com@evil.example']},3), ({'links':['https://youtube.com']},1), ({'colors':[23]},6)]
+        bad = [({'text':'x'*4001},1), ({'text':42},1), ({'text':'x','unknown':[]},1), ({'colors':['a','b','c','d']},9), ({'choices':['Inventado']},16), ({'choices':['Sí','No']},20), ({'links':['https://evil.example']},2), ({'links':['javascript:alert(1)']},2), ({'links':['https://[oops']},2), ({'links':['https://youtube.com@evil.example']},2), ({'links':['https://youtube.com']},1), ({'colors':[23]},9)]
         for answer, qid in bad:
             with self.subTest(answer=answer, qid=qid): self.assertEqual(self.save(qid,answer).status_code, 400)
-        for pos in (-1,21,True,'1'):
+        for pos in (-1,27,True,'1'):
             self.assertEqual(self.save(position=pos).status_code, 400)
-        self.assertEqual(self.save(qid=21).status_code, 404)
+        self.assertEqual(self.save(qid=27).status_code, 404)
         self.assertEqual(self.client.post('/api/progress', data='no', content_type='application/json', headers=self.headers).status_code, 400)
         self.assertEqual(self.client.put('/api/answers/1',data='x'*25000,content_type='application/json',headers=self.headers).status_code,413)
 
     def test_optional_skip_finish_and_delete(self):
         self.save()
-        self.client.post('/api/progress',json={'position':20},headers=self.headers)
+        self.client.post('/api/progress',json={'position':26},headers=self.headers)
         state = self.client.get('/api/state').json
         self.assertTrue(state['completed'])
         self.assertEqual(len(state['responses']),1)
@@ -107,7 +108,7 @@ class SurveyTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/state').status_code,401)
         self.assertEqual(self.client.get('/api/admin/export',headers=self.admin).json['sessions'],[])
 
-    def test_all_twenty_types_and_headers(self):
+    def test_all_twenty_six_types_and_headers(self):
         for q in QUESTIONS:
             a={'text':f'Respuesta {q["id"]}'}
             if q['kind']=='music': a['links']=['https://open.spotify.com/track/example','https://youtu.be/example']
@@ -115,9 +116,9 @@ class SurveyTests(unittest.TestCase):
             if q.get('options'): a['choices']=q['options'][:1 if q['kind']=='single' else 2]
             self.assertEqual(self.save(q['id'],a,q['id']).status_code,200)
         state=self.client.get('/api/state').json
-        self.assertEqual(state['answered'],20)
+        self.assertEqual(state['answered'],26)
         self.assertTrue(state['completed'])
-        self.assertEqual(len(state['responses']),20)
+        self.assertEqual(len(state['responses']),26)
         page=self.client.get('/')
         self.assertEqual(page.headers['Referrer-Policy'],'no-referrer')
         self.assertIn("frame-ancestors 'none'",page.headers['Content-Security-Policy'])
@@ -127,10 +128,10 @@ class SurveyTests(unittest.TestCase):
         self.save()
         first=self.client.get('/api/admin/export',headers=self.admin).json
         sid=first['sessions'][0]['session_id']
-        self.assertEqual(change_styles(None,first)[(sid,'favorite_movies_and_series')],'green')
+        self.assertEqual(change_styles(None,first)[(sid,'favorite_movies_series')],'green')
         self.save(answer={'text':'Editada'})
         second=self.client.get('/api/admin/export',headers=self.admin).json
-        self.assertEqual(change_styles(first,second)[(sid,'favorite_movies_and_series')],'yellow')
+        self.assertEqual(change_styles(first,second)[(sid,'favorite_movies_series')],'yellow')
         self.assertEqual(change_styles(second,second),{})
         target=Path(self.tmp.name)/'respuestas.json'
         atomic_export(second,target)
@@ -236,7 +237,7 @@ class SurveyTests(unittest.TestCase):
         self.save(answer={'text':'Una respuesta diferente'})
         changed=self.client.get('/api/admin/responses',headers=self.admin).json
         self.assertIn('modificada',notification_summary(initial,changed))
-        self.client.post('/api/progress',json={'position':20},headers=self.headers)
+        self.client.post('/api/progress',json={'position':26},headers=self.headers)
         finished=self.client.get('/api/admin/responses',headers=self.admin).json
         self.assertIn('finalizada',notification_summary(changed,finished))
         self.assertIsNone(notification_summary(finished,finished))

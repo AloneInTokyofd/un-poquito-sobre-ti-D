@@ -1,148 +1,132 @@
 # Un poquito más sobre ti ♡
 
-Encuesta personal con 20 preguntas exactas, gatitos, colores personalizados y enlaces musicales opcionales. **El enlace abre directamente la bienvenida y el botón «Empezar». No exige invitación.** Cada navegador tiene su propia sesión; abrir el mismo enlace desde otro navegador no muestra las respuestas de la otra persona.
+Encuesta personal con 26 preguntas principales y dos preguntas condicionales, gatitos, colores y enlaces musicales opcionales. **La página y el guardado de respuestas funcionan completamente en Netlify**, usando Netlify Functions y Netlify Blobs. No hace falta Render, otro servidor ni `API_ORIGIN`.
 
-## Probar en tu Mac
+HTML, CSS y JavaScript puro en la página. La API publicada usa JavaScript para ejecutarse en Netlify. `monitor.py` sigue usando Python, Rich y Requests desde tu Mac. Flask y SQLite quedan disponibles exclusivamente como alternativa para probar en local.
 
-Dentro de esta carpeta:
+## Publicar desde GitHub en Netlify
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 setup_local.py
-python3 app.py
-```
+El proyecto ya incluye `netlify.toml`:
 
-Abre **http://127.0.0.1:5000/**. Si ya tenías `.env`, consérvalo: no hace falta regenerar sus claves. Asegúrate de tener `REQUIRE_INVITATION=false` o elimina esa variable, cuyo valor predeterminado es `false`.
+- Build: `python3 build_static.py`
+- Publish directory: `dist`
+- Functions directory: `netlify/functions`
+- Node: 24; Python para el build: 3.13.
 
-Si el puerto está ocupado, cambia `PORT`, `BASE_URL` y `SERVER_URL` a un puerto libre. `setup_local.py` no sobrescribe `.env` y genera tres claves distintas con permisos privados.
+Netlify instala `package.json` y `requirements.txt`. El build genera únicamente los archivos públicos; Netlify empaqueta además la función `api.mjs` fuera de `dist`.
 
-## Publicarla en Netlify y enviarle el enlace
+En **Project configuration → Environment variables**, configura estas dos variables privadas con alcance **Functions** y contexto de producción:
 
-Netlify sirve la página HTML/CSS/JS. **El servidor Flask y SQLite se alojan aparte**, por ejemplo en Render con un disco persistente. Subir los archivos Python directamente a Netlify no ejecuta Flask ni guarda respuestas.
-
-La configuración incluida utiliza [el proxy de Netlify](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/): el navegador llama a `/api/...` en el mismo sitio y Netlify envía esa petición a Flask. No hay tokens administrativos dentro de los archivos publicados.
-
-### 1. Publicar Flask
-
-Usa un repositorio privado con el contenido de esta carpeta y el Blueprint `render.yaml`, o configura un servicio Python con:
-
-```sh
-pip install -r requirements.txt
-```
-
-Comando de arranque:
-
-```sh
-gunicorn 'app:create_app()' --bind 0.0.0.0:$PORT --workers 1 --error-logfile -
-```
-
-Variables del servidor:
-
-| Variable | Valor en producción |
+| Variable | Uso |
 | --- | --- |
-| `SECRET_KEY` | Secreto aleatorio de al menos 32 caracteres. |
-| `ADMIN_TOKEN` | Otro secreto de al menos 32 caracteres, solo para ti. |
-| `REQUIRE_INVITATION` | `false` |
-| `COOKIE_SECURE` | `true` |
-| `DATABASE_PATH` | `/var/data/respuestas.sqlite3`, con disco montado en `/var/data`. |
-| `BASE_URL` | El origen de **Netlify** que ella abrirá, por ejemplo `https://tu-pagina.netlify.app`, sin barra final. |
+| `SECRET_KEY` | Secreto aleatorio de al menos 32 caracteres para firmar cookies. |
+| `ADMIN_TOKEN` | Otro secreto distinto de al menos 32 caracteres; protege el monitor y la exportación. |
 
-El Blueprint genera los secretos y configura el disco. Actualiza `BASE_URL` cuando conozcas el dominio definitivo de Netlify. Flask debe validar el origen de la página pública, aunque esté alojado en otro dominio.
+Puedes usar los valores ya guardados en tu `.env` local. No los pongas en Git, `netlify.toml`, HTML ni JavaScript del navegador. No necesitas configurar `API_ORIGIN`, `DATABASE_PATH` ni `BASE_URL` en Netlify. El origen permitido se obtiene de la URL real de cada petición.
 
-Render gratuito no conserva SQLite: usa un servicio con disco persistente o un VPS con almacenamiento persistente. [Documentación de Render sobre discos](https://render.com/docs/disks). No se ha contratado ni desplegado ningún servicio en esta entrega.
+Después de guardar variables o cambiar código, despliega de nuevo. La función responde temporalmente con un error de configuración si faltan los secretos. No introduzcas datos personales hasta que funcione el guardado y el monitor.
 
-### 2. Publicar la página en Netlify desde Git
+El enlace normal del sitio abre la bienvenida y el botón Empezar. Cada navegador tiene su propia sesión; compartir el enlace no comparte respuestas. La web no verifica la identidad de quien responde.
 
-1. Importa el repositorio en Netlify. Si el proyecto está dentro de una subcarpeta de tu repositorio, selecciónala como **Base directory**; si subes el contenido de esta carpeta a la raíz, déjala vacía.
-2. Configura la variable de build `API_ORIGIN=https://tu-backend.onrender.com`, usando el dominio real de Flask y sin `/api` ni barra final. Esta URL es pública; no es una credencial.
-3. `netlify.toml` ya define el build **`python3 build_static.py`** y la carpeta a publicar **`dist`**. Netlify instala las dependencias de `requirements.txt` durante el build.
-4. Publica. Actualiza `BASE_URL` en Flask con el origen exacto del sitio de Netlify y reinicia el backend.
-5. Abre la dirección de Netlify: debe aparecer la bienvenida. Confirma una respuesta de prueba y comprueba que aparezca en tu monitor antes de enviar el enlace.
-6. Envíale personalmente ese enlace normal, por ejemplo `https://tu-pagina.netlify.app/`. No necesita un código ni una ruta de invitación.
+## Monitor activo en tu Mac
 
-El build falla con una explicación si falta `API_ORIGIN`; evita publicar una configuración incompleta por accidente. No subas `.env`, `data/`, `respuestas.json` ni tu entorno virtual al repositorio.
-
-### Alternativa: arrastrar una carpeta a Netlify Drop
-
-Primero publica Flask como en el paso anterior. Después genera la página desde Terminal, dentro del proyecto y con el entorno virtual activo:
-
-```sh
-python3 build_static.py --api-origin https://tu-backend.onrender.com
-```
-
-Arrastra **solo la carpeta `dist` generada** a Netlify Drop. No arrastres todo el proyecto Python. Después configura `BASE_URL` en Flask con el origen que Netlify te asigne. `dist` incluye `_redirects`, `_headers`, la página y sus imágenes; no incluye credenciales ni la base de datos.
-
-Cada vez que cambies el diseño o el dominio del backend, vuelve a generar `dist` y a subirla. Las respuestas se conservan en el disco del backend, no dentro de los archivos de Netlify.
-
-## Monitor y exportación en tu Mac
-
-En tu `.env` local configura:
-
-```dotenv
-SERVER_URL=https://tu-backend.onrender.com
-ADMIN_TOKEN=el_token_administrativo_del_backend
-```
-
-`SERVER_URL` apunta directamente a Flask. No necesita el dominio de Netlify; las rutas administrativas están excluidas del proxy público.
+Dentro de la carpeta del proyecto:
 
 ```sh
 source .venv/bin/activate
 python3 monitor.py
 ```
 
-El monitor emite un aviso sonoro de terminal cuando detecta respuestas nuevas, modificadas o la finalización de la encuesta, y mantiene el último aviso con su hora en la cabecera. La primera consulta carga las respuestas existentes sin emitir un aviso. El sonido depende de que tu terminal tenga habilitada la campana sonora; no es una notificación de macOS.
+Configura en tu `.env`:
 
-El monitor consulta cada 30 segundos, actualiza una sola pantalla con Rich y guarda `respuestas.json` tras cada consulta correcta. Muestra conexión, recorrido, respondidas, pendientes, cada pregunta, finalización y fecha de actualización. La detección puede tardar hasta 30 segundos, además del tiempo de conexión. Verde indica una respuesta nueva; amarillo una modificación. Si se pierde la conexión reintenta; Ctrl+C lo cierra. La primera consulta marca en verde lo que ya exista.
+```dotenv
+SERVER_URL=https://unpoquitosobreti.netlify.app
+ADMIN_TOKEN=EL_MISMO_TOKEN_PRIVADO_CONFIGURADO_EN_NETLIFY
+```
 
-Para exportar sin dejar el monitor abierto:
+Usa el dominio definitivo de tu sitio si es diferente. Deja la terminal abierta y el Mac despierto y conectado a internet. El monitor consulta cada 30 segundos, muestra las respuestas, resalta nuevas en verde y modificadas en amarillo, y avisa mediante la campana de la terminal si está habilitada. También avisa cuando se finaliza una encuesta. La primera consulta carga lo existente sin sonar. Ctrl+C lo cierra.
+
+Cada consulta correcta actualiza `respuestas.json` de forma atómica y con permisos privados. La primera confirmación y la última modificación se guardan por separado en fechas UTC. Una terminal amplia facilita leer las tablas. Si falla la conexión, conserva la última copia y reintenta.
+
+Para exportar una vez:
 
 ```sh
 python3 manage.py export
 ```
 
-El archivo usa el formato `sessions[]`, con cada sesión y su objeto `responses`, indexado por nombres como `favorite_songs`, `favorite_colors` y `favorite_flowers`. Cada registro contiene `question_id`, `question`, `answer`, `confirmed_at`, `updated_at` y `session_id`. La primera pregunta combina películas y series bajo `favorite_movies_and_series`. Fechas ISO 8601 en UTC. `answer` tiene texto y, cuando corresponda, listas `colors`, `choices` o `links`.
+El formato sigue siendo `sessions[]`, con cada sesión y su objeto `responses` indexado por nombres descriptivos como `favorite_songs`, `favorite_colors` y `favorite_flowers`. Cada respuesta contiene pregunta, contenido, fechas y sesión. La primera pregunta combina películas y series bajo `favorite_movies_series`.
 
-El monitor incluye las sesiones de cada navegador: tu prueba y su encuesta son independientes. No se comprueba la identidad de quien responde. Puedes reconocer cada sesión por su identificador y sus respuestas.
+## Guardado y borrado
 
-## Cómo se guardan las respuestas
+Solo **Guardar y seguir** confirma el contenido. Saltar y retroceder conservan lo confirmado y cambian la posición. No se registran borradores ni pulsaciones. Puedes terminar dejando preguntas en blanco.
 
-- **Guardar y seguir** confirma la respuesta actual. Saltar y retroceder solo cambian la posición y conservan la última respuesta confirmada.
-- No se envían pulsaciones ni borradores. Al recargar, se recupera lo confirmado y la posición.
-- La cookie privada del navegador conserva la sesión durante hasta 90 días. Cambiar de navegador, borrar cookies o usar incógnito puede crear otra sesión. Compartir el enlace normal no comparte las respuestas.
-- La clave primaria de SQLite y un UPSERT impiden duplicados al modificar. La fecha de primera confirmación se conserva; reconfirmar el mismo contenido no cambia su fecha de modificación.
-- Todas las preguntas son opcionales. Una respuesta confirmada en blanco aparece en el JSON pero no cuenta como respondida. Se puede terminar con preguntas pendientes.
+Netlify Blobs conserva los datos entre despliegues del mismo sitio. Se usa consistencia fuerte y escrituras condicionales por versión para evitar perder respuestas si dos ventanas guardan al mismo tiempo. Las revisiones y ramas de despliegue usan almacenes separados de producción.
 
-## Borrar respuestas
+La cookie HttpOnly, Secure y SameSite recuerda la sesión durante hasta 90 días. Al cambiar de navegador o borrar cookies puede iniciarse otra sesión. Las respuestas se consultan con esa cookie o con el token administrativo; no hay un listado público.
 
-Ella puede usar **Sobre tus respuestas → Borrar mis respuestas** para borrar su sesión de respuestas y comenzar de nuevo. Tú puedes borrar todas las sesiones desde Terminal:
+Ella puede usar **Sobre tus respuestas → Borrar mis respuestas**. Para borrar administrativamente todas las respuestas del sitio:
 
 ```sh
 python3 manage.py delete --confirm
 ```
 
-Las exportaciones y copias anteriores deben eliminarse por separado. Detén el monitor antes de borrar sus archivos locales.
+El borrado administrativo vacía el contenido confirmado y revoca las sesiones. Queda un registro interno mínimo de revocación, sin respuestas, para impedir que una petición que estaba en vuelo vuelva a guardar lo eliminado. Las exportaciones y copias locales se borran por separado.
 
-## Privacidad
+La antigua base SQLite en `data/` sigue intacta: los datos locales no se suben ni se migran automáticamente a Netlify. El monitor puede consultar el servidor local o el sitio remoto cambiando `SERVER_URL`.
 
-La página se abre sin bloqueo. El enlace no verifica quién es la persona; cualquier visitante puede empezar su propia encuesta, pero no consultar las respuestas de otros visitantes. Estas se consultan desde su cookie de sesión o con el token administrativo. Comparte el enlace de forma personal si ese es el público que deseas.
-
-El servidor mantiene cookies HttpOnly/SameSite, protección CSRF, validación de origen, límites de tamaño, validación de opciones y enlaces, cabeceras de seguridad y respuestas `no-store`. En producción, usa HTTPS y `COOKIE_SECURE=true`. Netlify no publica los archivos Python ni la base; `build_static.py` solo copia HTML y assets.
-
-La aplicación no guarda IP, ubicación o características del dispositivo; no usa analítica, fuentes remotas ni `localStorage`. Los proveedores pueden mantener logs de infraestructura que la app no controla. El token administrativo se usa solo en la cabecera Authorization del monitor, nunca en el frontend. SQLite no incorpora cifrado propio; limita el acceso al disco y a tus copias.
-
-El modo antiguo de invitación se conserva opcionalmente para uso directo con Flask poniendo `REQUIRE_INVITATION=true` y un `INVITATION_TOKEN` aleatorio. La configuración de Netlify de esta entrega usa acceso directo y requiere `REQUIRE_INVITATION=false`.
-
-## Pruebas y archivos
+## Pruebas locales
 
 ```sh
+npm install
+npm test
+source .venv/bin/activate
 python3 -m unittest discover -s tests -v
-node --check static/js/survey.js
+python3 build_static.py
 ```
 
-Se mantienen las pruebas de guardado, cambios, recuperación, exportación, borrado, monitor y autenticación, y se añaden pruebas de entrada directa, separación entre visitantes y generación de la carpeta pública sin secretos. Consulta `VERIFICACION.md` para resultados y límites.
+Para probar la alternativa Flask/SQLite:
 
-`app.py` ejecuta Flask; `monitor.py` muestra respuestas; `manage.py` exporta y borra; `setup_local.py` configura el entorno local; `build_static.py` genera `dist`; `netlify.toml` configura Netlify; `render.yaml` prepara el backend persistente. Las preguntas están en `questions.json`; HTML en `templates`; diseño e imágenes en `static`. Los gatitos y sus referencias figuran en `REFERENCIAS_VISUALES.md`.
+```sh
+source .venv/bin/activate
+python3 app.py
+```
 
-Antes de enviar el enlace, prueba desde un teléfono físico con datos móviles: apertura, confirmación, recarga y llegada al monitor. Esa verificación remota requiere tus servicios ya publicados.
+Abre `http://127.0.0.1:5000/`. Esto prueba el servidor local; para el monitor local usa `SERVER_URL=http://127.0.0.1:5000`. `.env.example` documenta estas variables opcionales. No hace falta cambiar las claves de tu entorno local para publicar.
+
+## Actualizar el sitio
+
+```sh
+git add .
+git commit -m "Actualizar encuesta"
+git push origin main
+```
+
+El despliegue conectado a GitHub publica página y funciones juntas. No uses Netlify Drop subiendo solo `dist`: ese método no empaqueta la API y sus dependencias. El proyecto completo debe publicarse mediante el repositorio conectado o una herramienta que incluya Netlify Functions.
+
+## Privacidad y comprobaciones
+
+La aplicación no almacena IP, ubicación o datos del dispositivo; no usa analítica ni fuentes remotas. Valida tamaños, tipos, opciones y enlaces HTTPS de Spotify/YouTube. Las escrituras exigen cookie, CSRF y mismo origen. Respuestas de API sin caché, contenido de texto escapado y secretos exclusivamente en el servidor. Netlify puede mantener sus propios registros de infraestructura y aplica sus límites de uso y plan.
+
+No subas `.env`, bases, exportaciones, `node_modules`, copias de seguridad ni tu entorno virtual a Git. Revisa el dominio de producción desde el teléfono antes de enviar el enlace. Las referencias de los gatitos están en `REFERENCIAS_VISUALES.md`.
+
+Documentación oficial: [Netlify Functions](https://docs.netlify.com/build/functions/overview/) y [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/). Resultados y límites de las pruebas en `VERIFICACION.md`.
+
+
+## Encuesta actual de 26 preguntas
+
+Los seguimientos de videojuegos y lectura se guardan bajo `answer.followup.favorite_video_games` y `answer.followup.favorite_book`. Al confirmar «No», el servidor elimina ese seguimiento de la respuesta actual. Las listas usan `answer.items`; las canciones pueden incluir además `answer.links`.
+
+La edición actual es `survey_version: 2`. Las respuestas anteriores se conservan como `legacy_responses` en la exportación y no se reutilizan como respuestas a preguntas distintas. SQLite conserva la tabla anterior y usa `survey_answers` y `survey_progress` para la nueva edición; Netlify conserva el historial dentro de cada sesión al actualizarla. Solo un borrado explícito del participante o del administrador elimina ese historial.
+
+El monitor mantiene `python3 monitor.py` y la consulta cada 30 segundos. Si el Python global no tiene las dependencias, utiliza automáticamente el entorno `.venv` existente, sin instalar paquetes. Muestra los seguimientos debajo de su pregunta principal, los estados de respuesta y la cuenta de omitidas. Los borradores no se envían al servidor.
+
+Pruebas locales: `.venv/bin/python -m unittest discover -s tests -p 'test_*.py'` y `npm test`. `tests/browser-survey.cjs` usa Playwright contra un servidor de prueba local y rechaza orígenes remotos. La actualización de la web publicada requiere desplegar juntos el frontend, `questions.json` y la función de Netlify.
+
+
+## Descargar respuestas sin dejar el monitor abierto
+
+Cada confirmación se guarda en el servidor, no en el monitor. Cuando la encuesta y su función están publicadas en Netlify, Netlify Blobs almacena los registros JSON aunque el Mac esté bloqueado o apagado. En modo local, SQLite necesita que el servidor del Mac siga funcionando.
+
+Para obtener la copia local, abre `Descargar respuestas.command` con doble clic. Utiliza la configuración privada de `.env` y el exportador autenticado existente, sin poner tokens en la URL. Guarda `respuestas.json` en el proyecto (o en `EXPORT_PATH` si se configuró). No deja el monitor ejecutándose. Los errores de conexión o las exportaciones mal formadas conservan la copia anterior. Antes de reemplazar una descarga válida, guarda además la copia previa en `.codex-backups/exports/`, con permisos privados y fuera de Git. El archivo mantiene permisos privados 0600 y sigue excluido de Git.
+
+Una Mac dormida o apagada no puede actualizar un archivo local: la descarga se realiza cuando está despierta y conectada. No se crea ningún JSON público con las respuestas en la web.

@@ -12,3 +12,18 @@
 @media(max-width:600px){.cat-scene{width:255px;margin-top:0}.hero-cat{width:240px}.reference-cat{width:255px;height:245px}.cat-note{right:-5px;bottom:10px}.question-cat-frame{width:130px;height:116px;margin-top:-8px}.question-cat.is-raster{width:225px;height:225px;inset:-49px auto auto -47px}.question-heading{min-height:115px}.final-scene .hero-cat{width:245px}}
 @media(max-width:360px){.question-cat-frame{width:112px;height:106px}.question-heading .eyebrow{max-width:53%}.question-cat.is-raster{width:205px;height:205px;inset:-45px auto auto -45px}}
 .cat-scene,.question-cat-frame{background:var(--paper);isolation:isolate}
+
+/* Existing paper, colors and cat artwork remain unchanged. */
+.answer-list{display:grid;gap:10px;margin-bottom:12px}.list-row{display:flex;gap:8px;align-items:center}.list-row input{flex:1;min-width:0}.list-row button{flex-shrink:0}.followup-field{margin:16px 0;padding:14px;border:1.5px solid var(--line);border-radius:9px 13px 10px 8px;animation:arrive .32s ease-out}.followup-field h3{font-family:var(--hand);font-size:20px;line-height:1.45;font-weight:500;margin:0 0 12px}.choice-label:has(input[type=radio]){justify-content:center}.choice-label:has(input:focus-visible){outline:3px solid var(--rose);outline-offset:3px}
+@media(max-width:360px){.list-row{gap:6px}.list-row button{padding:8px;font-size:12px}}
+
+button.choice-label{background:var(--paper);justify-content:center}button.choice-label[aria-pressed=true]{background:#fbe7eb;border-color:#c48296}
+
+/* Frame the supplied original drawings without stretching or changing their pixels. */
+.question-cat.is-raster[data-art^="reference-"]{height:auto;inset:auto;left:var(--art-left);top:var(--art-top);width:var(--art-width);object-fit:contain}
+.question-cat[data-art="reference-teddy.jpg"]{--art-width:115%;--art-left:-8%;--art-top:-13%}
+.question-cat[data-art="reference-reader.jpg"]{--art-width:195%;--art-left:-48%;--art-top:-66%}
+.question-cat[data-art="reference-sleep.jpg"]{--art-width:210%;--art-left:-50%;--art-top:-50%}
+.question-cat[data-art="reference-gamer.jpg"]{--art-width:158%;--art-left:-26%;--art-top:-31%}
+.question-cat[data-art="reference-snack.jpg"]{--art-width:103%;--art-left:-1%;--art-top:-17%}
+.question-cat[data-art="reference-music.jpg"]{--art-width:100%;--art-left:-3%;--art-top:-10%}

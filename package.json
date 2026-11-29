@@ -1,0 +1,16 @@
+{
+  "name": "un-poquito-mas-sobre-ti",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/netlify-api.test.mjs",
+    "build": "python3 build_static.py"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.12"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,6 +1,11 @@
 [build]
   command = "python3 build_static.py"
   publish = "dist"
+  functions = "netlify/functions"
 
 [build.environment]
   PYTHON_VERSION = "3.13"
+  NODE_VERSION = "24"
+
+[functions]
+  node_bundler = "esbuild"
